@@ -69,19 +69,17 @@ it('reports recent runs grouped by monitored source', function () {
     expect($output)->toContain('Daily monitoring summary');
     expect($output)->toContain('Period: last 24 hour(s)');
 
-    expect($output)->toContain('Summary A');
-    expect($output)->toContain("Source key: {$sourceA->key}");
-    expect($output)->toContain("Latest run in period: #{$runA->id} completed");
-    expect($output)->toContain('Changes: added=1 removed=2 changed=3 unchanged=4');
-    expect($output)->toContain('Active issues: 2 errors=1 warnings=1 info=0');
-    expect($output)->toContain('  - [error] test: boom');
-    expect($output)->toContain('  - [warning] test: warn');
-
-    expect($output)->toContain('Summary B');
-    expect($output)->toContain("Source key: {$sourceB->key}");
-    expect($output)->toContain("Latest run in period: #{$runB->id} baseline");
-    expect($output)->toContain('Changes: added=0 removed=0 changed=0 unchanged=0');
-    expect($output)->toContain('Active issues: 0 errors=0 warnings=0 info=0');
+    expect($output)->toContain('[X] Daily monitoring - 1 error');
+    expect($output)->toContain('2 sites: 1 with errors and 1 healthy.');
+    expect($output)->toContain('[X]  Summary A - 1 error and 1 warning');
+    expect($output)->toContain('[OK] Summary B - Healthy');
+    expect($output)->toContain('  [error] boom (1)');
+    expect($output)->toContain('  [warning] warn (1)');
+    expect($output)->toContain('Summary A: Plots: 1 added, 2 removed and 3 changed.');
+    expect($output)->not->toContain('Source key:');
+    expect(strpos($output, 'Summary A -'))->toBeLessThan(strpos($output, 'Summary B -'));
+    expect($runA->id)->toBeInt();
+    expect($runB->id)->toBeInt();
 });
 
 it('does not send email without --email', function () {
@@ -114,7 +112,8 @@ it('sends email with --email when recipient is configured', function () {
 
     expect($exitCode)->toBe(0);
     expect($output)->toContain('Daily monitoring summary');
-    expect($output)->toContain("Latest run in period: #{$run->id} completed");
+    expect($output)->toContain('[i]  Mail Source - 1 plot change');
+    expect($run->id)->toBeInt();
     Mail::assertSent(ContextualConsoleDailySummaryMail::class, function ($mail) {
         $html = view('emails.contextual-console.daily-summary-html', [
             'report' => $mail->report,
@@ -253,8 +252,7 @@ it('--hours adjusts the lookback window', function () {
     expect($exitCode2)->toBe(0);
     expect($output2)->toContain('Daily monitoring summary');
     expect($output2)->toContain('Period: last 48 hour(s)');
-    expect($output2)->toContain("Source key: {$source->key}");
-    expect($output2)->toContain("Latest run in period: #{$run->id} completed");
+    expect($output2)->toContain('Hours Source - 1 plot change');
 });
 
 it('includes old and new values for change-driven issues', function () {
@@ -304,8 +302,8 @@ it('includes old and new values for change-driven issues', function () {
     $output = Artisan::output();
 
     expect($exitCode)->toBe(0);
-    expect($output)->toContain('plot_status_changed: Plot status changed. (available -> reserved)');
-    expect($output)->toContain('plot_price_changed: Plot price changed. (100000 -> 110000)');
+    expect($output)->toContain('[i]  Change Summary Source - 1 price change and 1 status change');
+    expect($output)->toContain('Change Summary Source: 1 price change and 1 status change. Plots: 1 changed.');
 });
 
 it('does not treat a recovered source_run_failed issue as an active problem', function () {
@@ -347,9 +345,12 @@ it('does not treat a recovered source_run_failed issue as an active problem', fu
     $output = Artisan::output();
 
     expect($exitCode)->toBe(0);
-    expect($output)->toContain('Active issues: 0 errors=0 warnings=0 info=0');
+    expect($output)->toContain('[i] Daily monitoring - Information only');
+    expect($output)->toContain('[i]  Recovered Failure Source - Recovered');
+    expect($output)->toContain('Recovered: 1 run failed in this period, then the latest run completed');
+    expect($output)->not->toContain('NEEDS ATTENTION');
     expect($output)->not->toContain('SOURCE_RUN_FAILED_RECOVERED');
-    expect($output)->not->toContain('(still failing)');
+    expect($output)->not->toContain('Run failed');
 });
 
 it('notes recovery when the latest run in the period failed but a later run succeeded overall', function () {
@@ -385,9 +386,10 @@ it('notes recovery when the latest run in the period failed but a later run succ
         $output = Artisan::output();
 
         expect($exitCode)->toBe(0);
-        expect($output)->toContain("Latest run in period: #{$failedInPeriod->id} failed");
-        expect($output)->toContain('has since recovered');
-        expect($output)->toContain('Active issues: 0 errors=0 warnings=0 info=0');
+        expect($failedInPeriod->id)->toBeInt();
+        expect($output)->toContain('[i]  Stale Period Failure Source - Recovered');
+        expect($output)->toContain('Recovered: 1 run failed in this period, then the latest run completed');
+        expect($output)->not->toContain('NEEDS ATTENTION');
     } finally {
         Carbon::setTestNow();
     }
@@ -432,8 +434,11 @@ it('marks a current source_run_failed issue as still failing', function () {
     $output = Artisan::output();
 
     expect($exitCode)->toBe(0);
-    expect($output)->toContain('Active issues: 1 errors=1 warnings=0 info=0');
-    expect($output)->toContain('source_run_failed: SOURCE_RUN_FAILED_CURRENT (still failing)');
+    expect($output)->toContain('[X] Daily monitoring - 1 error');
+    expect($output)->toContain('[X]  Current Failure Source - Run failed');
+    expect($output)->toContain('NEEDS ATTENTION');
+    expect($output)->toContain('and has not recovered.');
+    expect($output)->toContain('Reason: SOURCE_RUN_FAILED_CURRENT');
 });
 
 it('formats period timestamps in the configured schedule timezone', function () {
@@ -459,7 +464,8 @@ it('formats period timestamps in the configured schedule timezone', function () 
 
         expect($exitCode)->toBe(0);
         expect($output)->toContain('Period: last 24 hour(s) (since 2026-05-13 13:00:00)');
-        expect($output)->toContain('finished 2026-05-14 12:05:00');
+        expect($output)->toContain('Daily monitoring summary - Thu 14 May 2026');
+        expect($output)->toContain('[OK] Timezone Source - Healthy');
     } finally {
         Carbon::setTestNow();
     }

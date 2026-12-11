@@ -211,6 +211,7 @@ When no user is subscribed, a banner appears on the **dashboard** and **Profile*
 - **06:30** (scheduler timezone, default `Europe/London`): `contextual-console:daily-summary --email`
 - Requires working `MAIL_*` env vars.
 - HTML and plain text bodies use the same report data.
+- The subject shows the highest severity (errors, warnings, information only, changes detected or all clear). A scheduled source (one with an endpoint URL) that had no run in the last 24 hours is reported as an error, so missing coverage never produces an all-clear email.
 
 ### Local preview (not production)
 

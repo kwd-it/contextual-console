@@ -43,7 +43,7 @@ Implemented today:
 | **Issue links** | Dashboard, sources, runs, developments, Issues list, emails (where applicable) |
 | **Scheduled source runs** | Daily `contextual-console:run-scheduled-sources` |
 | **Daily summary command and email** | `contextual-console:daily-summary` with optional `--email` |
-| **HTML daily summary email** | Source cards, latest run, labelled changes and active-issue tables, issue detail where present; plain text body from the same report |
+| **HTML daily summary email** | Severity-led digest: dynamic subject and inbox preview, overall status banner, side-by-side site comparison ordered by priority, grouped errors and warnings with investigation links, routine information and changes summarised; plain text body from the same report |
 | **Local daily summary email preview** | Authenticated route in local/development only (see section 4) |
 | **Profile daily summary preference** | Per-user opt-in on Profile page (`daily_summary_enabled`); **Send test email** to login address only |
 | **Profile account settings** | Signed-in users can update **name** and **password** (current password required); login email is read-only |
@@ -61,7 +61,9 @@ Implemented today:
 
 - The scheduler runs **`contextual-console:daily-summary --email`** daily (after source runs; see section 8).
 - The mailable sends **HTML** (Blade template `emails.contextual-console.daily-summary-html`) and **plain text** (report `toPlainText()`).
-- HTML layout per source: **source card**, **latest run in period** (and overall latest where relevant), **recovery note** when applicable, **Changes** table (added / removed / changed / unchanged), **Active issues** table (errors / warnings / info / total), and **issue detail** lines (including `old_value -> new_value` where the issue context provides them).
+- **Subject** reflects the highest severity across all sites: `Daily monitoring - N errors`, `N warnings`, `Information only`, `Changes detected`, `All clear` or `No monitoring runs`, prefixed with a status symbol (the wording carries the meaning on its own). An inbox preheader names the affected sites.
+- **Site status** (most urgent first): run failed (latest run failed, not recovered), no run (a scheduled source, one with `endpoint_url`, had no run in the period), errors, run incomplete, warnings, recovered (a run in the period failed but the latest succeeded), information, awaiting first run (scheduled source added during the period), changes, healthy. Sources without `endpoint_url` are only listed when they ran. Counts come from active issues on each source's latest run in the period; a current failure or missing run counts as an error even without an active issue.
+- **HTML layout**: overall status banner, site comparison table (errors / warnings / info / changes), **Needs attention** (failures with reason, missing runs, error findings grouped by message with example plot links), **Warnings** (grouped), **Information and changes** (one summary line per site with links to the changes page and run). Individual price and status changes are not listed; follow the links into Console.
 - **Preview route**: `/dev/daily-summary-email-preview` (`dev.daily-summary-email-preview`). Registered only when **not** in the `production` environment, behind `auth` and local/development middleware. Intentionally **unavailable in production**.
 - **Per-user subscription**: users with `daily_summary_enabled` receive one email each at their **login email** (`users.email`). No separate summary email field.
 - If **one or more** users are subscribed, **`CONTEXTUAL_CONSOLE_DAILY_SUMMARY_TO` is not used** for that run.
