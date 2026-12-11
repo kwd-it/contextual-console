@@ -18,7 +18,9 @@ This file is the **version-controlled project handover** for Contextual Console.
 
 ## 3. Current project state
 
-**Current release: v1.2.1** (see `CHANGELOG.md`).
+**Current release: v1.3.0** (see `CHANGELOG.md`).
+
+**v1.3.0** redesigns the daily monitoring email as a severity-led digest (see section 4): dynamic subject and preheader, status banner, priority-ordered site comparison, grouped errors and warnings with investigation links, summarised information and changes. Scheduled sources without a run in the period are reported as errors and recovered failures are distinguished from current failures. Ingest, comparison and issue rules are unchanged.
 
 **v1.2.1** corrects how **development intro media** asset completeness is reported. Intro media (`intro_media_completeness_status` / `intro_media_type`) describes the linked **development**, not the individual plot, and the source repeats that information on every plot row, so the previous behaviour created one **missing linked development intro media** warning per plot assigned to the same development (including a false positive where the intro video existed). As of **v1.2.1**, Console no longer raises a plot-level issue for missing intro media. **Missing floor plan warnings remain plot-level**, and intro media fields are **still preserved** on stored snapshot payloads (and still lowercased during HTTP ingest). Development-level completeness should be handled later through a dedicated **development ingest/snapshot/issue path**; until then intro media is intentionally ignored for issue detection (documented in `PlotDatasetIssueDetector`).
 

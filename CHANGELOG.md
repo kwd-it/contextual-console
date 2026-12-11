@@ -7,14 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-11
+
+Minor release that redesigns the **daily monitoring email** as a compact, severity-led digest and makes missing or recovered monitoring runs visible in it. Ingest, comparison, issue detection, acknowledgement, supersession and recovery rules, the delivery schedule, subscriptions, recipient selection and the Profile test email are unchanged.
+
 ### Changed
 
 - **Daily monitoring email redesigned as a compact, severity-led digest.** The subject now reflects the highest severity across all sites (for example `Daily monitoring - 2 errors`, `3 warnings`, `Information only`, `Changes detected` or `All clear`, with a status symbol) and an inbox preheader names the affected sites. The HTML email uses a dark dashboard layout: an overall status banner, a side-by-side site comparison ordered by operational priority (failures and errors first, then warnings, information, changes and healthy sites, with deterministic ties), prominent error cards with failure reasons and investigation links, grouped warnings, and one-line summaries of routine information and dataset changes linking into Console. Source keys, run ids and zero-filled count tables are no longer in the primary reading path, and individual price and status changes are summarised rather than listed. The plain text body (also printed by `contextual-console:daily-summary`) follows the same structure.
 - **Missing monitoring coverage is reported.** A scheduled source (one with `endpoint_url`) with no run in the period is shown as an error rather than silently omitted; a scheduled source added during the period is shown as awaiting its first run, and sources without `endpoint_url` are not expected to run.
 - **Recovered failures are distinguished from current failures.** A failed run in the period that the source's latest successful run superseded is shown as recovered (information), and a current failure stays an error even when its `source_run_failed` issue has been ignored. Issue detection, acknowledgement, supersession and recovery rules, delivery schedule, subscriptions, recipient selection and the Profile test email are unchanged.
 
+### Maintenance
+
 - **Client-identifying example values neutralised in documentation and tests.** The README source example and the test fixtures used a real monitored site's brand, hostname and development name; they now use neutral example values (`example:housebuilder`, `Example Homes`, `https://example.test`, `https://www.example-homes.test`). Ingest behaviour, issue detection and all production configuration (including existing `auth_token_env_key` names and `.env` variable names) are unchanged; `.env.example` and the deployment and operations guides still document the variable name production reads, pending a decision on renaming it with a backwards-compatible alias.
 - **Dependencies resolved for the declared PHP minimum.** `composer.lock` had been generated on PHP 8.4 and locked Symfony 8.0 components, which require PHP 8.4 and whose branch left maintenance in July 2026, so the application could not install or run on PHP 8.3 despite `composer.json` declaring `^8.3`. The lock now pins Symfony 7.4 (LTS) for the same Laravel 13.4 constraints and `composer.json` pins the Composer resolution platform to PHP 8.3.0 so future updates keep honouring the declared minimum. No application code changed; PHP 8.4 remains fully supported for deployment.
+- **Dependency lock refreshed within existing major lines.** Laravel 13.4.0 -> 13.39.0 with matching first-party and development packages; every package stays on its existing major and Symfony stays on the 7.4 LTS line. No application code changed.
+- **Package metadata.** `composer.json` now names the application (`kwd-it/contextual-console`) instead of the Laravel skeleton.
+- **Continuous integration.** The Pest suite runs on GitHub Actions on PHP 8.3 and 8.4 for pull requests and pushes to `master`.
+
+### Deployment notes
+
+- No database migrations, new environment variables, configuration or route changes. Follow the standard checklist in `docs/DEPLOYMENT.md` (`composer install --no-dev --optimize-autoloader` installs the refreshed dependencies); do **not** run `config:cache`.
+- After deployment, a scheduled source (one with `endpoint_url`) that has had no run in the previous 24 hours appears in the daily email as an error (**No run**); this is a real coverage gap that earlier versions omitted.
 
 ## [1.2.1] - 2026-06-25
 

@@ -10,7 +10,9 @@ The long-term focus is operational visibility across many properties: change his
 
 ## Current status
 
-**v1.2.1** is the current release, building on **v1.2.0**, **v1.1.1**, **v1.1.0**, **v1.0.0** (first **production-ready** release candidate), and **v0.10.x** daily monitoring stabilisation.
+**v1.3.0** is the current release, building on **v1.2.1**, **v1.2.0**, **v1.1.1**, **v1.1.0**, **v1.0.0** (first **production-ready** release candidate), and **v0.10.x** daily monitoring stabilisation.
+
+**v1.3.0** redesigns the **daily monitoring email** as a compact, severity-led digest: a subject and inbox preview that reflect the highest severity, an overall status banner, a side-by-side comparison of all monitored sites ordered by priority, prominent failures and errors with investigation links, and routine information and changes summarised with links into Console. Scheduled sources with no run in the period are reported as errors, and failures a later run recovered from are shown separately from current failures. Monitoring and issue rules are unchanged.
 
 **v1.2.1** corrects how **development intro media** asset completeness is reported. Intro media describes the linked **development**, not the individual plot, and the source repeats it on every plot row, so the previous behaviour created one warning per plot assigned to the same development. Console no longer raises a plot-level issue for missing intro media. **Missing floor plan warnings remain plot-level**, and intro media fields are **still preserved** on stored snapshot payloads. Development-level completeness should be handled later through a dedicated **development ingest/snapshot/issue path**.
 
