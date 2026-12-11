@@ -26,7 +26,7 @@ class ContextualConsoleDailySummaryMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Daily monitoring summary',
+            subject: $this->report->subject(),
         );
     }
 

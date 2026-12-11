@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+/**
+ * One example issue inside a digest issue group, with its investigation link.
+ */
 final class DailyMonitoringSummaryIssueLine
 {
     public function __construct(
@@ -9,27 +12,19 @@ final class DailyMonitoringSummaryIssueLine
         public readonly ?string $issueType,
         public readonly string $message,
         public readonly ?string $transition,
-        public readonly string $suffix,
+        public readonly ?string $entityLabel = null,
         public readonly ?string $issueShowUrl = null,
-        public readonly ?string $runShowUrl = null,
     ) {}
 
-    public function toPlainTextLine(): string
+    /**
+     * Compact label for an example, for example "Plot 1042 (available -> reserved)".
+     */
+    public function label(): string
     {
-        $label = '  - ['.$this->severity.']';
-
-        if ($this->issueType !== null && $this->issueType !== '') {
-            $label .= ' '.$this->issueType.':';
-        }
-
-        $label .= ' '.trim($this->message);
+        $label = $this->entityLabel ?? trim($this->message);
 
         if ($this->transition !== null) {
             $label .= ' ('.$this->transition.')';
-        }
-
-        if ($this->suffix !== '') {
-            $label .= ' '.$this->suffix;
         }
 
         return $label;
