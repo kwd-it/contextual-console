@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Maintenance
+
+- **Axios development dependency moved off versions with open security advisories.** `package.json` previously constrained `axios` (a frontend dependency that Vite bundles into the browser asset; the PHP application does not use it) to `>=1.11.0 <=1.14.0`, a range entirely inside the versions GitHub security advisories report as vulnerable; every open Dependabot alert on this repository pointed at it. The constraint is now `^1.20.0`, the lowest line that patches all of them, staying on the existing 1.x major. The frontend build (`npm install` and `npm run build`) and the PHP test suite are unaffected.
+
 ## [1.3.0] - 2026-12-11
 
 Minor release that redesigns the **daily monitoring email** as a compact, severity-led digest and makes missing or recovered monitoring runs visible in it. Ingest, comparison, issue detection, acknowledgement, supersession and recovery rules, the delivery schedule, subscriptions, recipient selection and the Profile test email are unchanged.
