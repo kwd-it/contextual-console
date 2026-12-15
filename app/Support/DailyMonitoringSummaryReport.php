@@ -262,8 +262,15 @@ final class DailyMonitoringSummaryReport
             };
         }
 
-        return DailyMonitoringSummaryText::plural(count($this->sources), 'site').': '
-            .DailyMonitoringSummaryText::joinList($parts).'.';
+        // Website integrity sections sit beside the plot-feed sections, so the count is not a count of sites.
+        $websites = count(array_filter($this->sources, fn (DailyMonitoringSummarySourceSection $s) => str_ends_with($s->sourceKey, ':website')));
+        $counted = match (true) {
+            $websites === 0 => DailyMonitoringSummaryText::plural(count($this->sources), 'site'),
+            $websites === count($this->sources) => DailyMonitoringSummaryText::plural($websites, 'website'),
+            default => count($this->sources).' feeds and websites',
+        };
+
+        return $counted.': '.DailyMonitoringSummaryText::joinList($parts).'.';
     }
 
     /**

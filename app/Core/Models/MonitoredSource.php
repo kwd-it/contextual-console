@@ -5,6 +5,7 @@ namespace App\Core\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class MonitoredSource extends Model
 {
@@ -48,6 +49,16 @@ class MonitoredSource extends Model
     public function runs(): HasMany
     {
         return $this->hasMany(DatasetComparisonRun::class, 'source_id');
+    }
+
+    /**
+     * Website integrity monitoring for this source, when an operator has configured it.
+     *
+     * @return HasOne<WebsiteMonitor, $this>
+     */
+    public function websiteMonitor(): HasOne
+    {
+        return $this->hasOne(WebsiteMonitor::class, 'monitored_source_id');
     }
 
     /**

@@ -23,6 +23,10 @@ final class DailyMonitoringSummaryBuilder
     /** @var list<string> */
     private const SUCCESSFUL_RUN_STATUSES = ['completed', 'baseline'];
 
+    public function __construct(
+        private readonly WebsiteIntegrityDigestSections $websiteSections = new WebsiteIntegrityDigestSections,
+    ) {}
+
     public function build(int $hours): string
     {
         return $this->buildReport($hours)->toPlainText();
@@ -54,7 +58,10 @@ final class DailyMonitoringSummaryBuilder
 
         $links = $this->reportLinks();
 
-        if ($periodLatestRunIds === [] && $sourcesWithoutPeriodRun->isEmpty()) {
+        // Website integrity sections (report-mode monitors only; none while the feature is off).
+        $websiteSections = $this->websiteSections->build($cutoff, $hours);
+
+        if ($periodLatestRunIds === [] && $sourcesWithoutPeriodRun->isEmpty() && $websiteSections === []) {
             return new DailyMonitoringSummaryReport(...[
                 'emptyMessage' => sprintf(
                     'No monitoring runs found in the last %d hour(s) (since %s).',
@@ -152,6 +159,10 @@ final class DailyMonitoringSummaryBuilder
                 cutoff: $cutoff,
                 hours: $hours,
             );
+        }
+
+        foreach ($websiteSections as $websiteSection) {
+            $sections[] = $websiteSection;
         }
 
         return new DailyMonitoringSummaryReport(...[

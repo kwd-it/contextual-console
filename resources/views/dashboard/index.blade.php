@@ -104,6 +104,31 @@
                         <a href="{{ route('changes.index', ['date_from' => $summaryDateFrom]) }}" data-test="dashboard-drill-changes-7d">View</a>
                     </p>
                 </article>
+                @if ($websiteIntegrity !== null)
+                    <article class="cc-stat-card" data-test="dashboard-website-integrity">
+                        <p class="cc-stat-card__label">@include('sources._dashboard-icon', ['name' => 'website', 'class' => 'cc-stat-icon'])<span>Website integrity</span></p>
+                        <p class="cc-stat-card__value" data-test="dashboard-website-findings">{{ $websiteIntegrity['errors'] + $websiteIntegrity['warnings'] }}</p>
+                        <p class="cc-stat-card__hint muted cc-stat-card__breakdown">
+                            <span>{{ $websiteIntegrity['errors'] }} {{ Str::plural('error', $websiteIntegrity['errors']) }}</span>
+                            <span class="cc-stat-card__breakdown-sep" aria-hidden="true">|</span>
+                            <span>{{ $websiteIntegrity['warnings'] }} {{ Str::plural('warning', $websiteIntegrity['warnings']) }}</span>
+                            <span class="cc-stat-card__breakdown-sep" aria-hidden="true">|</span>
+                            <span>{{ $websiteIntegrity['awaiting'] }} awaiting verification</span>
+                        </p>
+                        <p class="cc-stat-card__hint muted">
+                            @if ($websiteIntegrity['failed_runs'] > 0)
+                                Latest full inspection failed for {{ $websiteIntegrity['failed_runs'] === 1 ? 'one site' : $websiteIntegrity['failed_runs'].' sites' }}
+                            @elseif ($websiteIntegrity['awaiting_full'] > 0)
+                                No full inspection yet for {{ $websiteIntegrity['awaiting_full'] === 1 ? 'one monitored site' : $websiteIntegrity['awaiting_full'].' monitored sites' }}
+                            @else
+                                Confirmed open findings across {{ $websiteIntegrity['monitors'] === 1 ? 'one monitored site' : $websiteIntegrity['monitors'].' monitored sites' }}
+                            @endif
+                        </p>
+                        <p class="cc-stat-card__action">
+                            <a href="{{ route('website-integrity.index') }}" data-test="dashboard-drill-website-integrity">View</a>
+                        </p>
+                    </article>
+                @endif
             </section>
 
             <section class="cc-card" aria-labelledby="hdr-development-overview" data-test="dashboard-development-overview">

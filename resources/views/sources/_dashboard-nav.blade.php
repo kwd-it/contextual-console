@@ -6,6 +6,8 @@
     $issuesActive = in_array($routeName, ['issues.index', 'issues.show'], true);
     $profileActive = in_array($routeName, ['profile.edit', 'profile.update', 'profile.daily-summary-test-email'], true);
     $adminUsersActive = in_array($routeName, ['admin.users.index', 'admin.users.update'], true);
+    $websiteActive = is_string($routeName) && str_starts_with($routeName, 'website-integrity.');
+    $websiteNav = (bool) config('website_integrity.enabled') || $websiteActive;
 @endphp
 <div class="cc-app-bar">
     <div class="cc-brand">
@@ -33,6 +35,14 @@
             class="cc-nav__link {{ $issuesActive ? 'cc-nav__link--current' : '' }}"
             @if ($issuesActive) aria-current="page" @endif
         ><span class="cc-icon-label">@include('sources._dashboard-icon', ['name' => 'issue'])<span>Issues</span></span></a>
+        @if ($websiteNav)
+            <a
+                href="{{ route('website-integrity.index') }}"
+                class="cc-nav__link {{ $websiteActive ? 'cc-nav__link--current' : '' }}"
+                @if ($websiteActive) aria-current="page" @endif
+                data-test="nav-website-integrity"
+            ><span class="cc-icon-label">@include('sources._dashboard-icon', ['name' => 'website'])<span>Website</span></span></a>
+        @endif
         @if (auth()->user()?->isAdmin())
             <a
                 href="{{ route('admin.users.index') }}"

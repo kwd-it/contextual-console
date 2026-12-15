@@ -32,6 +32,9 @@
     @case('filter')
         <span class="{{ $iconClass }}" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11l-4 5v3.5L7.5 14V9L3.5 4z"/></svg></span>
         @break
+    @case('website')
+        <span class="{{ $iconClass }}" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="M2 6h12"/><path d="M4.5 4.5h.01M6.5 4.5h.01"/></svg></span>
+        @break
     @case('logout')
         <span class="{{ $iconClass }}" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5H3.5a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5H6"/><path d="M10.5 11l2.5-3-2.5-3"/><path d="M5.5 8h7.5"/></svg></span>
         @break
