@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Maintenance
+
+- **Website integrity runtime notes.** `docs/WEBSITE-INTEGRITY.md` now explains how to keep the AppArmor user-namespace profile on a root-owned copy of the headless shell (with an example profile), installing Node.js for the application user only through the absolute `WEBSITE_INTEGRITY_NODE_BINARY`, the memory one browser batch uses, and raising `WEBSITE_INTEGRITY_SETTLE_TIMEOUT` on small single-CPU servers where pages otherwise stay incomplete. Documentation only; no behaviour changes.
+
 ## [1.4.0] - 2026-12-15
 
 ### Added
