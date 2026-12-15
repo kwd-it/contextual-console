@@ -1,0 +1,75 @@
+{
+    "version": 1,
+    "profile": "housebuilder_developments",
+    "site": {
+        "allowed_hosts": ["www.homes.example.test"],
+        "allowed_script_hosts": ["tags.example.test"],
+        "required_scripts": ["https://tags.example.test/gtm.js"],
+        "blocked_url_patterns": ["/newsletter-signup", "/book-a-viewing/submit"],
+        "currency": "GBP"
+    },
+    "starting_price": {
+        "calculation": "min_eligible_plot_price",
+        "eligible_statuses": ["available"],
+        "excluded_statuses": ["reserved", "sold", "coming_soon"],
+        "when_no_eligible_plots": "expect_no_price",
+        "missing_price_policy": "uncertain",
+        "max_feed_age_hours": 2,
+        "publishing_grace_minutes": 90,
+        "tolerance": 0,
+        "feed_page_cap": 500
+    },
+    "postcode": {
+        "roles_equivalent": false
+    },
+    "verification": {
+        "recheck_delay_seconds": 120,
+        "feed_snapshots_required": 2
+    },
+    "selectors": {
+        "starting_price": ".development-price",
+        "postcode": ".development-address"
+    },
+    "developments": [
+        {
+            "key": "meadow-view",
+            "label": "Meadow View",
+            "url": "https://www.homes.example.test/developments/meadow-view/",
+            "lifecycle": "selling",
+            "feed_labels": ["Meadow View"],
+            "structured_data": {
+                "ids": ["https://www.homes.example.test/developments/meadow-view/#development"],
+                "names": ["Meadow View"]
+            },
+            "expected_postcode": "ZZ1 1AA",
+            "known_postcodes": [
+                { "role": "sales office", "postcode": "ZZ1 9ZZ" }
+            ]
+        },
+        {
+            "key": "orchard-rise",
+            "label": "Orchard Rise",
+            "url": "https://www.homes.example.test/developments/orchard-rise/",
+            "lifecycle": "selling",
+            "feed_url_prefixes": ["https://www.homes.example.test/developments/orchard-rise/"],
+            "selectors": {
+                "starting_price": { "selector": ".hero .price", "pick": "lowest" }
+            }
+        },
+        {
+            "key": "beacon-park",
+            "label": "Beacon Park",
+            "url": "https://www.homes.example.test/developments/beacon-park/",
+            "lifecycle": "coming_soon"
+        }
+    ],
+    "exceptions": [
+        {
+            "development": "meadow-view",
+            "rule": "postcode_structured_data",
+            "observed": "ZZ1 9ZZ",
+            "reason": "Structured data deliberately uses the sales office address until the site address is registered.",
+            "until": "2027-03-31"
+        }
+    ]
+}

@@ -11,6 +11,7 @@ Practical notes for operators and developers running Contextual Console in produ
 | First private VPS deploy, Nginx, cron, mail env | [`DEPLOYMENT.md`](DEPLOYMENT.md) |
 | Day-to-day monitoring, sources, issues, notifications | This file |
 | Current features, scheduler times, handover expectations | [`contextual-console-handover.md`](contextual-console-handover.md) |
+| Website integrity monitoring (browser runtime, enablement, rollback) | [`WEBSITE-INTEGRITY.md`](WEBSITE-INTEGRITY.md) |
 | HTTP ingest field reference (dev-oriented examples) | [`README.md`](../README.md) (HTTP ingest section) |
 | Cursor workflow and UI text rules | [`.cursor/skills-catalogue.md`](../.cursor/skills-catalogue.md) |
 
@@ -257,3 +258,6 @@ Use placeholder names in docs (e.g. `CONTEXTUALWP_TOKEN_HB_EXAMPLE`, `ops@exampl
 | `contextual-console:smoke-test` | Production config checks without external calls |
 | `contextual-console:backup-database` | SQLite backup to configured object storage |
 | `contextual-console:create-admin-user` | Create an internal login user |
+| `contextual-console:website-integrity:doctor` | Check the website integrity browser runtime (see [`WEBSITE-INTEGRITY.md`](WEBSITE-INTEGRITY.md)) |
+| `contextual-console:website-integrity:configure {key}` | Validate and store a site's private website integrity configuration; enable, disable or change mode |
+| `contextual-console:website-integrity:inspect {key}` | Manual website inspection (only while `WEBSITE_INTEGRITY_ENABLED=true`) |

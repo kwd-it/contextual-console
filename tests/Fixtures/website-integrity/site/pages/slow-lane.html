@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow Lane - Example Homes</title>
+<script>window.fixtureStructuredData = { delayMs: 20000, inject: { "@context": "https://schema.org", "@type": "Residence", "name": "Slow Lane", "offers": { "@type": "AggregateOffer", "lowPrice": 300000, "priceCurrency": "GBP" } } };</script>
+<script async src="__TAG_ORIGIN__/gtm.js"></script>
+<script>setInterval(function () { var p = document.querySelector('.development-price'); if (p) { p.textContent = 'From \u00a3300,000 (checked ' + Date.now() + ')'; } }, 400);</script>
+</head>
+<body>
+<main>
+<h1>Slow Lane</h1>
+<p class="development-price">From &pound;300,000</p>
+</main>
+</body>
+</html>

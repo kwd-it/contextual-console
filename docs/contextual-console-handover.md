@@ -58,6 +58,7 @@ Implemented today:
 | **Database backup command** | `contextual-console:backup-database` (SQLite file DB, S3-compatible disk) |
 | **Production smoke test command** | `contextual-console:smoke-test` (config checks, no external HTTP; verifies each `auth_token_env_key` resolves via `env()` at runtime) |
 | **Operator documentation** | `docs/OPERATIONS.md` (deploy checklist, sources, issue investigation, notifications) |
+| **Website integrity monitoring** (unreleased, disabled by default) | Per-source opt-in inspection of development pages in a sandboxed headless browser: server HTML and rendered DOM, JSON-LD structured data against visible values and the plot-feed starting price, postcodes with address roles; verified findings with history, review decisions, exceptions, recovery and recurrence; Website page and dashboard card; separate digest section per site in report mode. See `docs/WEBSITE-INTEGRITY.md` |
 
 ## 4. Daily summary email behaviour
 
@@ -120,6 +121,7 @@ Investigation order when data looks wrong: **Console issue -> Housebuilder Pack 
 | Time (scheduler timezone, default Europe/London) | Command |
 |--------------------------------------------------|---------|
 | 06:00 | `contextual-console:run-scheduled-sources` |
+| 06:10 | `contextual-console:website-integrity:inspect --scheduled` (only when `WEBSITE_INTEGRITY_ENABLED=true`) |
 | 06:30 | `contextual-console:daily-summary --email` |
 | 06:45 | `contextual-console:backup-database` |
 
@@ -137,6 +139,7 @@ Investigation order when data looks wrong: **Console issue -> Housebuilder Pack 
 | Artisan commands | `app/Console/Commands/` |
 | Daily summary mail / builder | `app/Mail/`, `app/Support/DailyMonitoringSummaryBuilder.php` |
 | Dev preview routes | `routes/dev.php`, `bootstrap/app.php` |
+| Website integrity core / housebuilder profile | `app/Core/Services/WebsiteIntegrity/`, `app/Domains/Housebuilder/WebsiteIntegrity/`, `resources/website-integrity/inspector.mjs` |
 
 ## 9. Local development and preview notes
 

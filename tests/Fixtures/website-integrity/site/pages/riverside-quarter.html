@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riverside Quarter - Example Homes</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "#org",
+      "name": "Example Homes",
+      "address": { "@type": "PostalAddress", "postalCode": "ZZ9 9ZZ" }
+    },
+    {
+      "@type": ["Place", "Residence"],
+      "@id": "#riverside-quarter",
+      "name": "Riverside Quarter",
+      "url": "/developments/riverside-quarter/",
+      "address": { "@type": "PostalAddress", "postalCode": "zz1 1ab" },
+      "offers": { "@type": "AggregateOffer", "lowPrice": "690000.00", "highPrice": "910000", "priceCurrency": "GBP" },
+      "containsPlace": [
+        { "@type": "SingleFamilyResidence", "name": "Plot 12", "offers": { "@type": "Offer", "price": 650000, "priceCurrency": "GBP" } }
+      ]
+    }
+  ]
+}
+</script>
+<script>window.fixtureStructuredData = {};</script>
+<script src="/assets/moved.js"></script>
+<script src="/assets/escape.js"></script>
+<script async src="__TAG_ORIGIN__/gtm.js"></script>
+</head>
+<body>
+<main>
+<h1>Riverside Quarter</h1>
+<p class="development-price">Homes from &pound;690,000</p>
+<p class="development-address">River Walk, Exampleton, ZZ1 1AA</p>
+<aside><p>Sales centre open daily. Plot 12 now &pound;650,000.</p></aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meadow View - Example Homes</title>
+<link rel="canonical" href="/developments/meadow-view/">
+<script>
+window.fixtureStructuredData = {
+    inject: {
+        "@context": "https://schema.org",
+        "@type": "Residence",
+        "@id": "#meadow-view",
+        "name": "Meadow View",
+        "address": { "@type": "PostalAddress", "streetAddress": "1 Example Lane", "postalCode": "ZZ1 1AA" },
+        "offers": { "@type": "AggregateOffer", "lowPrice": "355000", "priceCurrency": "GBP" }
+    }
+};
+</script>
+<script async src="__TAG_ORIGIN__/gtm.js"></script>
+</head>
+<body>
+<header><p class="promo">Save up to &pound;15,000 on selected homes</p></header>
+<main>
+<h1>Meadow View</h1>
+<p class="development-price">Prices from &pound;410,000</p>
+<p class="development-address">1 Example Lane, Exampleton, ZZ1 1AA</p>
+<form action="/register" method="post"><input name="email"><button>Register</button></form>
+</main>
+</body>
+</html>

@@ -10,6 +10,9 @@ use App\Console\Commands\RunHttpPlotSourceCommand;
 use App\Console\Commands\RunPlotSourceCommand;
 use App\Console\Commands\RunScheduledSourcesCommand;
 use App\Console\Commands\SourceStatusCommand;
+use App\Console\Commands\WebsiteIntegrityConfigureCommand;
+use App\Console\Commands\WebsiteIntegrityDoctorCommand;
+use App\Console\Commands\WebsiteIntegrityInspectCommand;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -26,6 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
         RunHttpPlotSourceCommand::class,
         RunScheduledSourcesCommand::class,
         SourceStatusCommand::class,
+        WebsiteIntegrityConfigureCommand::class,
+        WebsiteIntegrityDoctorCommand::class,
+        WebsiteIntegrityInspectCommand::class,
     ])
     ->withRouting(
         web: __DIR__.'/../routes/web.php',

@@ -7,6 +7,9 @@ use App\Core\Models\DatasetComparisonRun;
 use App\Core\Models\DatasetIssue;
 use App\Core\Models\DatasetSnapshot;
 use App\Core\Models\MonitoredSource;
+use App\Core\Models\WebsiteFinding;
+use App\Core\Models\WebsiteInspectionRun;
+use App\Core\Models\WebsiteMonitor;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -138,6 +141,7 @@ final class DashboardViewData
             'emptyPlotLookup' => PlotSnapshotDisplayLookup::empty(),
             'hasInactiveIssues' => $hasInactiveIssues,
             'developmentOverviewGroups' => $developmentOverviewGroups,
+            'websiteIntegrity' => $this->websiteIntegrity(),
         ];
     }
 
@@ -173,6 +177,30 @@ final class DashboardViewData
             ->count();
 
         return [$currentFailedRuns, $recoveredFailedRuns7d];
+    }
+
+    /**
+     * Website integrity counts for the dashboard card, or null while the feature is switched off.
+     *
+     * @return array{monitors: int, errors: int, warnings: int, awaiting: int, failed_runs: int}|null
+     */
+    private function websiteIntegrity(): ?array
+    {
+        if (! config('website_integrity.enabled')) {
+            return null;
+        }
+
+        $latestRunIds = WebsiteInspectionRun::query()
+            ->selectRaw('max(id)')
+            ->groupBy('monitored_source_id');
+
+        return [
+            'monitors' => WebsiteMonitor::query()->where('enabled', true)->count(),
+            'errors' => WebsiteFinding::query()->reportable()->where('severity', WebsiteFinding::SEVERITY_ERROR)->count(),
+            'warnings' => WebsiteFinding::query()->reportable()->where('severity', WebsiteFinding::SEVERITY_WARNING)->count(),
+            'awaiting' => WebsiteFinding::query()->where('state', WebsiteFinding::STATE_UNVERIFIED)->where('excepted', false)->count(),
+            'failed_runs' => WebsiteInspectionRun::query()->whereIn('id', $latestRunIds)->where('status', WebsiteInspectionRun::STATUS_FAILED)->count(),
+        ];
     }
 
     private function applyRunWithinSince($query, Carbon $since): void

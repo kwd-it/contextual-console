@@ -11,6 +11,14 @@ Artisan::command('inspire', function () {
 Schedule::command('contextual-console:run-scheduled-sources')
     ->dailyAt('06:00');
 
+// Website integrity monitoring is off unless WEBSITE_INTEGRITY_ENABLED is true; it runs after the
+// plot ingest so price checks use that morning's plot snapshot, and finishes before the summary.
+if (config('website_integrity.enabled')) {
+    Schedule::command('contextual-console:website-integrity:inspect --scheduled')
+        ->dailyAt((string) config('website_integrity.schedule_at', '06:10'))
+        ->withoutOverlapping(120);
+}
+
 Schedule::command('contextual-console:daily-summary --email')
     ->dailyAt('06:30');
 

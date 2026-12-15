@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IssuesController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SourceStatusController;
+use App\Http\Controllers\WebsiteIntegrityController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -58,6 +59,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/sources/{source}/runs/{run}', [SourceStatusController::class, 'showRun'])
         ->name('sources.runs.show')
         ->scopeBindings();
+
+    Route::get('/website-integrity', [WebsiteIntegrityController::class, 'index'])
+        ->name('website-integrity.index');
+
+    Route::get('/website-integrity/findings/{finding}', [WebsiteIntegrityController::class, 'showFinding'])
+        ->name('website-integrity.findings.show');
+
+    Route::patch('/website-integrity/findings/{finding}', [WebsiteIntegrityController::class, 'updateFinding'])
+        ->name('website-integrity.findings.update');
+
+    Route::get('/website-integrity/runs/{run}', [WebsiteIntegrityController::class, 'showRun'])
+        ->name('website-integrity.runs.show');
+
+    Route::get('/website-integrity/captures/{capture}', [WebsiteIntegrityController::class, 'showCapture'])
+        ->name('website-integrity.captures.show');
 
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');

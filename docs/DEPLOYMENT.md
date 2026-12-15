@@ -27,6 +27,8 @@ php artisan view:cache
 
 **Do not run** `php artisan config:cache` while HTTP sources resolve `auth_token_env_key` values via runtime `env()` (see step 8 in section 3).
 
+Website integrity monitoring is off unless `WEBSITE_INTEGRITY_ENABLED=true`. Only when it is enabled, also run `npm install --omit=dev` after deploying (it installs the exactly pinned `playwright-core`, which has no dependencies of its own) and keep the Chromium headless shell matching that version; see [`WEBSITE-INTEGRITY.md`](WEBSITE-INTEGRITY.md).
+
 Then verify:
 
 ```bash
@@ -380,6 +382,7 @@ php artisan contextual-console:source-status
 The app registers schedule entries in `routes/console.php`:
 
 - **06:00** - `contextual-console:run-scheduled-sources` (HTTP source checks for sources that are due)
+- **06:10** (only when `WEBSITE_INTEGRITY_ENABLED=true`) - `contextual-console:website-integrity:inspect --scheduled` (website integrity monitoring; needs Node.js and a Chromium headless shell, see [`WEBSITE-INTEGRITY.md`](WEBSITE-INTEGRITY.md))
 - **06:30** - `contextual-console:daily-summary --email` (daily monitoring summary by email)
 - **06:45** - `contextual-console:backup-database` (SQLite-only: `VACUUM INTO`, gzip, upload to the configured S3-compatible disk, optional retention cleanup)
 

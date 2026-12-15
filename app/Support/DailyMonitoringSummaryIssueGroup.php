@@ -30,6 +30,10 @@ final class DailyMonitoringSummaryIssueGroup
             PlotDatasetChangeLogIssueCreator::ISSUE_TYPE_PLOT_PRICE_CHANGED => DailyMonitoringSummaryText::plural($this->count, 'price change'),
             PlotDatasetChangeLogIssueCreator::ISSUE_TYPE_PLOT_STATUS_CHANGED => DailyMonitoringSummaryText::plural($this->count, 'status change'),
             PlotDatasetChangeLogIssueCreator::ISSUE_TYPE_PLOT_REMOVED_FROM_SOURCE => DailyMonitoringSummaryText::plural($this->count, 'plot removed', 'plots removed'),
+            WebsiteIntegrityDigestSections::ISSUE_TYPE_AWAITING => DailyMonitoringSummaryText::plural($this->count, 'discrepancy awaiting verification', 'discrepancies awaiting verification'),
+            WebsiteIntegrityDigestSections::ISSUE_TYPE_ACKNOWLEDGED => DailyMonitoringSummaryText::plural($this->count, 'acknowledged discrepancy still present', 'acknowledged discrepancies still present'),
+            WebsiteIntegrityDigestSections::ISSUE_TYPE_RESOLVED => DailyMonitoringSummaryText::plural($this->count, 'discrepancy resolved', 'discrepancies resolved'),
+            WebsiteIntegrityDigestSections::ISSUE_TYPE_PUBLISHING_DELAY => DailyMonitoringSummaryText::plural($this->count, 'development with plot changes awaiting publication', 'developments with plot changes awaiting publication'),
             default => sprintf('%d x %s', $this->count, rtrim(trim($this->message), '.')),
         };
     }

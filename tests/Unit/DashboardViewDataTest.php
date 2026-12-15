@@ -35,10 +35,12 @@ it('returns the dashboard view variable contract', function () {
             'emptyPlotLookup',
             'hasInactiveIssues',
             'developmentOverviewGroups',
+            'websiteIntegrity',
         ]);
         expect($data['summaryDateFrom'])->toBe('2026-05-07');
         expect($data['emptyPlotLookup'])->toBeInstanceOf(PlotSnapshotDisplayLookup::class);
         expect($data['developmentOverviewGroups'])->toBe([]);
+        expect($data['websiteIntegrity'])->toBeNull();
     } finally {
         Carbon::setTestNow();
     }
