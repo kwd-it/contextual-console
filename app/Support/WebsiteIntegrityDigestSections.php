@@ -74,10 +74,15 @@ final class WebsiteIntegrityDigestSections
         $sourceKey = $source->key.':website';
         $sourceUrl = route('website-integrity.index', ['source' => $source->id], absolute: true);
 
+        // Status and coverage come from full inspections only. A targeted inspection (--page) still
+        // updates the findings it evaluates, but it cannot stand in for a failed, overdue or
+        // incomplete full inspection; it is mentioned alongside instead.
         $latestRun = WebsiteInspectionRun::query()
             ->where('monitored_source_id', $source->id)
+            ->fullCoverage()
             ->latest('id')
             ->first();
+        $targetedNote = $this->targetedNote($source->id, $latestRun, $cutoff);
 
         if ($latestRun === null) {
             $addedDuringPeriod = $monitor->updated_at !== null && $monitor->updated_at->greaterThan($cutoff);
@@ -88,9 +93,9 @@ final class WebsiteIntegrityDigestSections
                 status: $addedDuringPeriod
                     ? DailyMonitoringSummarySourceSection::STATUS_AWAITING_FIRST_RUN
                     : DailyMonitoringSummarySourceSection::STATUS_MISSING,
-                statusDetail: $addedDuringPeriod
-                    ? 'Website monitoring was enabled recently; awaiting its first inspection.'
-                    : 'No website inspection has run yet.',
+                statusDetail: $this->withNote($addedDuringPeriod
+                    ? 'Website monitoring was enabled recently; awaiting its first full inspection.'
+                    : 'No full website inspection has run yet.', $targetedNote),
                 sourceShowUrl: $sourceUrl,
             );
         }
@@ -103,12 +108,12 @@ final class WebsiteIntegrityDigestSections
                 name: $name,
                 sourceKey: $sourceKey,
                 status: DailyMonitoringSummarySourceSection::STATUS_MISSING,
-                statusDetail: sprintf(
-                    'No website inspection in the last %s. Last inspection %s at %s.',
+                statusDetail: $this->withNote(sprintf(
+                    'No full website inspection in the last %s. Last full inspection %s at %s.',
                     DailyMonitoringSummaryText::plural($hours, 'hour'),
                     $latestRun->status,
                     $runTime,
-                ),
+                ), $targetedNote),
                 sourceShowUrl: $sourceUrl,
                 runShowUrl: $runUrl,
             );
@@ -142,6 +147,7 @@ final class WebsiteIntegrityDigestSections
 
         $failedInPeriod = WebsiteInspectionRun::query()
             ->where('monitored_source_id', $source->id)
+            ->fullCoverage()
             ->where('status', WebsiteInspectionRun::STATUS_FAILED)
             ->where('started_at', '>=', $cutoff)
             ->where('id', '<', $latestRun->id)
@@ -172,9 +178,9 @@ final class WebsiteIntegrityDigestSections
 
         $statusDetail = match (true) {
             $status === DailyMonitoringSummarySourceSection::STATUS_FAILING => $abandoned
-                ? sprintf('Latest website inspection did not finish (started %s).', $this->shortTime($latestRun->started_at))
-                : sprintf('Latest website inspection failed at %s.', $runTime),
-            ! $finished => 'Latest website inspection is still running.',
+                ? sprintf('Latest full website inspection did not finish (started %s).', $this->shortTime($latestRun->started_at))
+                : sprintf('Latest full website inspection failed at %s.', $runTime),
+            ! $finished => 'Latest full website inspection is still running.',
             $status === DailyMonitoringSummarySourceSection::STATUS_RECOVERED => (string) $recoveryDetail,
             default => sprintf(
                 'Inspected %d of %s at %s.',
@@ -183,6 +189,8 @@ final class WebsiteIntegrityDigestSections
                 $runTime,
             ),
         };
+
+        $statusDetail = $this->withNote($statusDetail, $targetedNote);
 
         $failureReason = $status === DailyMonitoringSummarySourceSection::STATUS_FAILING
             ? Str::limit($this->withoutUrls((string) ($latestRun->error_message ?? 'The inspection did not finish.')), 240, '...')
@@ -345,6 +353,44 @@ final class WebsiteIntegrityDigestSections
         }
 
         return $groups;
+    }
+
+    /**
+     * Targeted inspections in the period since the latest full inspection, described so the reader
+     * can see they happened without mistaking them for coverage.
+     */
+    private function targetedNote(int $sourceId, ?WebsiteInspectionRun $latestFull, CarbonInterface $cutoff): ?string
+    {
+        $runs = WebsiteInspectionRun::query()
+            ->where('monitored_source_id', $sourceId)
+            ->where('scope', WebsiteInspectionRun::SCOPE_TARGETED)
+            ->where('started_at', '>=', $cutoff)
+            ->when($latestFull !== null, fn ($q) => $q->where('id', '>', $latestFull->id))
+            ->orderByDesc('id')
+            ->get();
+
+        if ($runs->isEmpty()) {
+            return null;
+        }
+
+        $latest = $runs->first();
+        $count = $runs->count();
+        $when = $latestFull !== null ? 'since the last full inspection' : 'in this period';
+        $latestText = sprintf(
+            '%s at %s, %s',
+            DailyMonitoringSummaryText::plural((int) $latest->pages_planned, 'page'),
+            $this->shortTime($latest->finished_at ?? $latest->started_at),
+            $latest->status,
+        );
+
+        return $count === 1
+            ? sprintf('A targeted inspection ran %s (%s); it does not count as a full inspection.', $when, $latestText)
+            : sprintf('%d targeted inspections ran %s (latest: %s); they do not count as a full inspection.', $count, $when, $latestText);
+    }
+
+    private function withNote(string $detail, ?string $note): string
+    {
+        return $note === null ? $detail : $detail.' '.$note;
     }
 
     private function latestFinishedRun(int $sourceId, WebsiteInspectionRun $latest): ?WebsiteInspectionRun

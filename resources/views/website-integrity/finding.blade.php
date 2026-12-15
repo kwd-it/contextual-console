@@ -62,7 +62,7 @@
                             <tr><th>Observed</th><td><span class="mono" data-test="website-finding-observed">{{ $finding->observed_value ?? '-' }}</span><div class="cc-details muted">{{ Display::origin($finding->observed_origin) }}</div></td></tr>
                             <tr><th>Expected</th><td><span class="mono" data-test="website-finding-expected">{{ $finding->expected_value ?? '-' }}</span><div class="cc-details muted">{{ Display::origin($finding->expected_origin) }}</div></td></tr>
                             <tr><th>Page</th><td class="mono">{{ $finding->page_url ?? '-' }}</td></tr>
-                            <tr><th>First detected</th><td class="mono cc-time">{{ DisplayTimestamp::format($finding->first_detected_at) }}@if ($finding->is_baseline) <span class="muted">(present when monitoring started)</span>@endif</td></tr>
+                            <tr><th>First detected</th><td class="mono cc-time">{{ DisplayTimestamp::format($finding->first_detected_at) }}@if ($finding->is_baseline) <span class="muted">(present when this check was first evaluated)</span>@endif</td></tr>
                             <tr><th>Last detected</th><td class="mono cc-time">{{ DisplayTimestamp::format($finding->last_detected_at) }}</td></tr>
                             <tr><th>Last evaluated</th><td class="mono cc-time">{{ DisplayTimestamp::format($finding->last_evaluated_at) }}</td></tr>
                             @if ($finding->confirmed_at)

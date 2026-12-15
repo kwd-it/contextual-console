@@ -180,7 +180,7 @@ it('reports a missing inspection when none ran in the period', function () {
     $section = wiWebsiteSection(wiDigest());
 
     expect($section->status)->toBe(Section::STATUS_MISSING)
-        ->and($section->statusDetail)->toContain('No website inspection in the last 24 hours');
+        ->and($section->statusDetail)->toContain('No full website inspection in the last 24 hours');
 });
 
 it('shows recovery from a failed inspection and verified recoveries as information', function () {

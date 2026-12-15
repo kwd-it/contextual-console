@@ -41,14 +41,16 @@ Each finding has a stable identity (development, check, field) per monitored sou
 - **Failures never resolve findings.** A failed or inconclusive page, a failed batch or a failed run changes no finding's state.
 - **Review decisions survive.** Operators can acknowledge or suppress a finding with a note. The decision stays while the finding is unchanged; a material change (different values, kind or severity) or a recurrence reopens it and keeps the previous note.
 - **Exceptions** are configured with a reason, optionally pinned to the observed value and optionally until a date. An excepted finding is still recorded but not reported.
-- **Baseline.** Findings detected on a monitor's first run are marked as baseline so they can be told apart from new problems.
+- **Baseline, per check.** The first conclusive evaluation (a pass or a failure from complete evidence) of each development's check establishes that check's baseline, whichever inspection produced it. A finding detected on that first evaluation is shown as present when the check was first evaluated; a finding detected after a recorded pass or earlier evaluation is new. Inconclusive results establish nothing, so a check that could not be evaluated at commissioning, a development added later, or a check that only becomes possible once plot data is available gets its baseline when it is first evaluated conclusively. A targeted inspection establishes baselines only for the pages it inspected. A check that is removed from the configuration starts again with a fresh baseline if it is added back.
 - **Retirement.** Findings for pages or checks that are no longer configured are retired, not resolved.
 
 ## Digest and dashboard
 
 Only monitors that are enabled **and** in `report` mode appear in the daily digest, each as its own section named after the source with "website" appended, so website coverage is reported independently of plot-feed health. Findings are grouped by check, severity and kind with a count and up to three examples; confirmed commercial mismatches are errors and address differences are review warnings. Pages that could not be inspected and checks that could not conclude are coverage warnings. Findings awaiting verification, acknowledged findings, recoveries and publishing delays are information only. A failed or missing inspection is reported as failing or missing, and a failure earlier in the period that a later run recovered is shown as recovered.
 
-Signed-in users see the Website page (`/website-integrity`) with monitors, latest runs, a grouped summary and the findings list; each finding links to its history and evidence; each run lists its pages and transitions; each capture shows the stored structured data blocks, redirects and blocked request counts. Access follows the existing internal login model; nothing is exposed to clients.
+Status and coverage come from the latest **full** inspection (one that planned every configured page: the scheduled run, or a manual run without `--page`). A **targeted** inspection (`--page`) updates the findings of the pages it inspects, so it can confirm a finding or verify its recovery, but it never stands in for a full inspection: a targeted run that succeeds after a failed, overdue or incomplete full inspection leaves the section failing, missing or incomplete, and the section notes that the targeted run happened. The dashboard card and the Website page likewise show the latest full inspection, with any later targeted inspection listed beside it.
+
+Signed-in users see the Website page (`/website-integrity`) with monitors, their latest full inspections, a grouped summary and the findings list; each finding links to its history and evidence; each run lists its pages and transitions; each capture shows the stored structured data blocks, redirects and blocked request counts. Access follows the existing internal login model; nothing is exposed to clients.
 
 ## Runtime requirements
 
@@ -122,7 +124,7 @@ The command prints a summary only, never the configuration itself.
 ## Running
 
 - **Scheduled:** when enabled, `contextual-console:website-integrity:inspect --scheduled` runs daily at `WEBSITE_INTEGRITY_SCHEDULE_AT` through the existing scheduler, with overlap protection, then prunes old evidence. The plot ingest (06:00), daily digest (06:30) and backup (06:45) are unchanged.
-- **Manual:** `php artisan contextual-console:website-integrity:inspect {source_key}` (or `--all`). `--page=meadow-view` limits a run to one page, `--no-recheck` skips the in-run recheck, and `--force` inspects a monitor that is disabled for scheduled runs. Manual runs refuse to start while the feature is switched off.
+- **Manual:** `php artisan contextual-console:website-integrity:inspect {source_key}` (or `--all`). `--page=meadow-view` limits a run to those pages (a targeted inspection, see above), `--no-recheck` skips the in-run recheck, and `--force` inspects a single monitor that is disabled for scheduled runs. `--force` overrides only the monitor's own switch: every inspection, manual or scheduled, refuses to start while `WEBSITE_INTEGRITY_ENABLED` is not `true`.
 - Only one inspection runs at a time across the application (a cache lock); a second request exits with an error. A run left running for more than an hour is marked as abandoned. A failure on one page or one site does not stop the others, and a website failure never affects plot ingest or the plot-feed sections of the digest.
 
 ## Resource use
@@ -139,11 +141,12 @@ Time is dominated by the page delay and the settle window (about 3.5 seconds per
 ## Safe enablement and rollback
 
 1. Deploy the release (migrations add new tables only). Leave `WEBSITE_INTEGRITY_ENABLED` unset. Nothing changes.
-2. Install the runtime as described above and run the doctor until it passes with the sandbox on.
-3. Load the site configuration with `--validate-only`, then store it (disabled, observation mode).
-4. Run `inspect {source_key} --force --page={one development}` and review the run and capture in Console. Confirm the rendered structured data and visible values are read as expected and that the required scripts loaded.
-5. Set `WEBSITE_INTEGRITY_ENABLED=true` (production must not run `config:cache`; see `docs/OPERATIONS.md`) and `--enable` the monitor. It now runs daily in observation mode: findings are recorded and visible in Console but not in the digest.
-6. After an observation period with no unexplained findings or coverage gaps, add exceptions for intended differences and switch the site to `--mode=report`.
+2. Install the runtime as described above and run the doctor until it passes with the sandbox on. The doctor works with the feature switched off.
+3. Load the site configuration with `--validate-only`, then store it. A new monitor is stored disabled and in observation mode.
+4. Set `WEBSITE_INTEGRITY_ENABLED=true` (production must not run `config:cache`; see `docs/OPERATIONS.md`). The global switch is required for any inspection, including a forced one. With the monitor still disabled nothing is inspected on schedule (the scheduled run reports no enabled monitors) and the digest is unchanged, because only enabled monitors in report mode appear in it. The Website page and dashboard card become visible to signed-in users.
+5. Commission with a targeted inspection: `inspect {source_key} --force --page={one development}`. Review the run and capture in Console: confirm the rendered structured data and visible values are read as expected and that the required scripts loaded. The run is targeted, so it does not count as coverage and establishes baselines only for that development. Repeat for other developments or run `inspect {source_key} --force` (all pages) as needed. If anything looks wrong, set `WEBSITE_INTEGRITY_ENABLED=false` again; nothing else has changed.
+6. `--enable` the monitor. It now has a full inspection daily in observation mode: findings are recorded and visible in Console but not in the digest.
+7. After an observation period with no unexplained findings or coverage gaps, add exceptions for intended differences and switch the site to `--mode=report`.
 
 Rollback, from least to most disruptive: `--mode=observe` (removes the site from the digest, keeps inspecting); `--disable` (stops inspecting the site); `WEBSITE_INTEGRITY_ENABLED=false` (stops everything, hides the Website page and digest sections). Plot monitoring is unaffected in every case. Stored data stays until the tables are dropped by rolling back the migration.
 

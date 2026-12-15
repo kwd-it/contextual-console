@@ -2,6 +2,7 @@
 
 namespace App\Core\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,6 +23,16 @@ class WebsiteInspectionRun extends Model
     /** A run still marked running after this many minutes is treated as abandoned. */
     public const ABANDONED_AFTER_MINUTES = 60;
 
+    /** Every configured page was planned: the run counts as monitoring coverage for the source. */
+    public const SCOPE_FULL = 'full';
+
+    /**
+     * Only some pages were planned (--page). The run still updates the findings it evaluates, but it
+     * is never read as the source's coverage, so it cannot hide a failed, overdue or incomplete
+     * full inspection.
+     */
+    public const SCOPE_TARGETED = 'targeted';
+
     public const FEED_FRESH = 'fresh';
 
     public const FEED_STALE = 'stale';
@@ -35,6 +46,7 @@ class WebsiteInspectionRun extends Model
     protected $fillable = [
         'monitored_source_id',
         'trigger',
+        'scope',
         'mode',
         'status',
         'started_at',
@@ -80,6 +92,22 @@ class WebsiteInspectionRun extends Model
     public function observations(): HasMany
     {
         return $this->hasMany(WebsiteFindingObservation::class, 'website_inspection_run_id');
+    }
+
+    /**
+     * Runs that planned every configured page.
+     *
+     * @param  Builder<WebsiteInspectionRun>  $query
+     * @return Builder<WebsiteInspectionRun>
+     */
+    public function scopeFullCoverage(Builder $query): Builder
+    {
+        return $query->where('scope', self::SCOPE_FULL);
+    }
+
+    public function isTargeted(): bool
+    {
+        return $this->scope === self::SCOPE_TARGETED;
     }
 
     /**

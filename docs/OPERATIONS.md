@@ -260,4 +260,4 @@ Use placeholder names in docs (e.g. `CONTEXTUALWP_TOKEN_HB_EXAMPLE`, `ops@exampl
 | `contextual-console:create-admin-user` | Create an internal login user |
 | `contextual-console:website-integrity:doctor` | Check the website integrity browser runtime (see [`WEBSITE-INTEGRITY.md`](WEBSITE-INTEGRITY.md)) |
 | `contextual-console:website-integrity:configure {key}` | Validate and store a site's private website integrity configuration; enable, disable or change mode |
-| `contextual-console:website-integrity:inspect {key}` | Manual website inspection (only while `WEBSITE_INTEGRITY_ENABLED=true`) |
+| `contextual-console:website-integrity:inspect {key}` | Manual website inspection (only while `WEBSITE_INTEGRITY_ENABLED=true`, also with `--force`; `--page` makes it a targeted inspection that does not count as coverage) |

@@ -36,12 +36,24 @@ class WebsiteIntegrityController extends Controller
             ->orderBy('monitored_source_id')
             ->get();
 
+        // Coverage is the latest full inspection; a later targeted inspection is shown beside it, never
+        // in its place.
         $latestRuns = WebsiteInspectionRun::query()
             ->whereIn('id', WebsiteInspectionRun::query()
+                ->fullCoverage()
                 ->selectRaw('max(id)')
                 ->groupBy('monitored_source_id'))
             ->get()
             ->keyBy('monitored_source_id');
+
+        $latestTargetedRuns = WebsiteInspectionRun::query()
+            ->whereIn('id', WebsiteInspectionRun::query()
+                ->where('scope', WebsiteInspectionRun::SCOPE_TARGETED)
+                ->selectRaw('max(id)')
+                ->groupBy('monitored_source_id'))
+            ->get()
+            ->keyBy('monitored_source_id')
+            ->filter(fn (WebsiteInspectionRun $run) => $run->id > (int) ($latestRuns->get($run->monitored_source_id)?->id ?? 0));
 
         $findingsQuery = WebsiteFinding::query()
             ->with('monitoredSource')
@@ -69,6 +81,7 @@ class WebsiteIntegrityController extends Controller
             'enabled' => (bool) config('website_integrity.enabled'),
             'monitors' => $monitors,
             'latestRuns' => $latestRuns,
+            'latestTargetedRuns' => $latestTargetedRuns,
             'summary' => $summary,
             'findings' => $findings,
             'sources' => MonitoredSource::query()->whereIn('id', WebsiteMonitor::query()->select('monitored_source_id'))->orderBy('name')->get(),

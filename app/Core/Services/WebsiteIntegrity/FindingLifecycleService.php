@@ -2,6 +2,7 @@
 
 namespace App\Core\Services\WebsiteIntegrity;
 
+use App\Core\Models\WebsiteCheckBaseline;
 use App\Core\Models\WebsiteFinding;
 use App\Core\Models\WebsiteFindingObservation;
 use App\Core\Models\WebsiteInspectionRun;
@@ -23,9 +24,12 @@ final class FindingLifecycleService
         CheckResult $result,
         ?WebsitePageCapture $capture,
         array $exceptions,
-        bool $baselineRun,
         CarbonInterface $now,
     ): ?WebsiteFinding {
+        // Decided per check, not per run: a targeted inspection of one page must not use up the
+        // baseline of checks it never evaluated, and inconclusive evidence establishes nothing.
+        $firstEvaluation = ! $result->isInconclusive() && $this->establishBaseline($run, $result, $now);
+
         $finding = WebsiteFinding::query()
             ->where('monitored_source_id', $run->monitored_source_id)
             ->where('identity', $result->identity())
@@ -47,7 +51,7 @@ final class FindingLifecycleService
                 'rule' => $result->rule,
                 'field' => $result->field,
                 'review_status' => WebsiteFinding::REVIEW_OPEN,
-                'is_baseline' => $baselineRun,
+                'is_baseline' => $firstEvaluation,
                 'first_detected_at' => $now,
                 'first_run_id' => $run->id,
                 'observation_count' => 0,
@@ -57,6 +61,11 @@ final class FindingLifecycleService
         }
 
         $transition = $next['transition'];
+        if ($finding->exists && $transition === FindingStateMachine::TRANSITION_DETECTED) {
+            // Detected again after a pass (transient) or after the check was retired: present from
+            // the start only if the check has no earlier conclusive evaluation on record.
+            $finding->is_baseline = $firstEvaluation;
+        }
         $finding->entity_label = $result->entityLabel;
         $finding->last_evaluated_at = $now;
         $finding->last_run_id = $run->id;
@@ -140,6 +149,25 @@ final class FindingLifecycleService
     }
 
     /**
+     * Record the check's first conclusive evaluation. Returns true when this result is that first
+     * evaluation.
+     */
+    private function establishBaseline(WebsiteInspectionRun $run, CheckResult $result, CarbonInterface $now): bool
+    {
+        $baseline = WebsiteCheckBaseline::query()->firstOrCreate(
+            ['monitored_source_id' => $run->monitored_source_id, 'identity' => $result->identity()],
+            [
+                'entity_key' => $result->entityKey,
+                'first_outcome' => $result->outcome,
+                'first_run_id' => $run->id,
+                'established_at' => $now,
+            ],
+        );
+
+        return $baseline->wasRecentlyCreated;
+    }
+
+    /**
      * @return array{state: string|null, failure_streak: int, pass_streak: int, tokens: list<string>, recurring: bool}
      */
     public static function machineState(?WebsiteFinding $finding): array
@@ -200,6 +228,13 @@ final class FindingLifecycleService
             ]);
             $retired++;
         }
+
+        // A check that is no longer configured starts with a fresh baseline if it comes back.
+        WebsiteCheckBaseline::query()
+            ->where('monitored_source_id', $run->monitored_source_id)
+            ->where(fn ($q) => $q->whereNotIn('entity_key', $configuredEntityKeys)
+                ->orWhere(fn ($q) => $q->whereIn('entity_key', $evaluatedEntityKeys)->whereNotIn('identity', $activeIdentities)))
+            ->delete();
 
         return $retired;
     }

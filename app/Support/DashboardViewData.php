@@ -182,7 +182,7 @@ final class DashboardViewData
     /**
      * Website integrity counts for the dashboard card, or null while the feature is switched off.
      *
-     * @return array{monitors: int, errors: int, warnings: int, awaiting: int, failed_runs: int}|null
+     * @return array{monitors: int, awaiting_full: int, errors: int, warnings: int, awaiting: int, failed_runs: int}|null
      */
     private function websiteIntegrity(): ?array
     {
@@ -190,12 +190,19 @@ final class DashboardViewData
             return null;
         }
 
+        // Coverage is judged from full inspections only: a targeted inspection of a few pages must not
+        // hide a failed full inspection.
         $latestRunIds = WebsiteInspectionRun::query()
+            ->fullCoverage()
             ->selectRaw('max(id)')
             ->groupBy('monitored_source_id');
 
         return [
             'monitors' => WebsiteMonitor::query()->where('enabled', true)->count(),
+            'awaiting_full' => WebsiteMonitor::query()
+                ->where('enabled', true)
+                ->whereNotIn('monitored_source_id', WebsiteInspectionRun::query()->fullCoverage()->select('monitored_source_id'))
+                ->count(),
             'errors' => WebsiteFinding::query()->reportable()->where('severity', WebsiteFinding::SEVERITY_ERROR)->count(),
             'warnings' => WebsiteFinding::query()->reportable()->where('severity', WebsiteFinding::SEVERITY_WARNING)->count(),
             'awaiting' => WebsiteFinding::query()->where('state', WebsiteFinding::STATE_UNVERIFIED)->where('excepted', false)->count(),

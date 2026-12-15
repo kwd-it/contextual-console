@@ -31,7 +31,7 @@
             <section class="cc-card" aria-labelledby="hdr-wi-coverage">
                 <div class="cc-card-header">
                     <h2 class="cc-card-title" id="hdr-wi-coverage">@include('sources._dashboard-icon', ['name' => 'run'])<span>Monitored sites</span></h2>
-                    <p class="cc-card-desc">Latest inspection per site. Observation mode records findings without reporting them in the daily summary.</p>
+                    <p class="cc-card-desc">Latest full inspection per site; a targeted inspection of selected pages is shown beside it but does not count as coverage. Observation mode records findings without reporting them in the daily summary.</p>
                 </div>
                 <div class="cc-card-body">
                     @if ($monitors->isEmpty())
@@ -42,7 +42,7 @@
                                 <tr>
                                     <th>Site</th>
                                     <th>Monitoring</th>
-                                    <th>Latest inspection</th>
+                                    <th>Latest full inspection</th>
                                     <th>Pages</th>
                                     <th>Checks</th>
                                     <th>Plot data</th>
@@ -50,7 +50,10 @@
                             </thead>
                             <tbody>
                                 @foreach ($monitors as $monitor)
-                                    @php $run = $latestRuns->get($monitor->monitored_source_id); @endphp
+                                    @php
+                                        $run = $latestRuns->get($monitor->monitored_source_id);
+                                        $targetedRun = $latestTargetedRuns->get($monitor->monitored_source_id);
+                                    @endphp
                                     <tr>
                                         <td>
                                             <a href="{{ route('website-integrity.index', ['source' => $monitor->monitored_source_id]) }}">{{ $monitor->monitoredSource?->display_label }}</a>
@@ -65,7 +68,12 @@
                                                 <a href="{{ route('website-integrity.runs.show', $run) }}"><span class="cc-badge {{ Display::runBadge($run->status) }}">{{ ucfirst($run->status) }}</span></a>
                                                 <div class="cc-details muted mono cc-time">{{ DisplayTimestamp::format($run->finished_at ?? $run->started_at) }}</div>
                                             @else
-                                                <span class="muted">Not run yet</span>
+                                                <span class="muted">No full inspection yet</span>
+                                            @endif
+                                            @if ($targetedRun !== null)
+                                                <div class="cc-details muted" data-test="website-integrity-targeted-run">
+                                                    {{ $run !== null ? 'Since then' : 'Latest' }}: <a href="{{ route('website-integrity.runs.show', $targetedRun) }}">targeted inspection</a> of {{ (int) $targetedRun->pages_planned }} {{ Str::plural('page', (int) $targetedRun->pages_planned) }}, {{ $targetedRun->status }} (not counted as coverage)
+                                                </div>
                                             @endif
                                         </td>
                                         <td class="mono">

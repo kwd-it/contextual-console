@@ -117,7 +117,9 @@
                         </p>
                         <p class="cc-stat-card__hint muted">
                             @if ($websiteIntegrity['failed_runs'] > 0)
-                                Latest inspection failed for {{ $websiteIntegrity['failed_runs'] === 1 ? 'one site' : $websiteIntegrity['failed_runs'].' sites' }}
+                                Latest full inspection failed for {{ $websiteIntegrity['failed_runs'] === 1 ? 'one site' : $websiteIntegrity['failed_runs'].' sites' }}
+                            @elseif ($websiteIntegrity['awaiting_full'] > 0)
+                                No full inspection yet for {{ $websiteIntegrity['awaiting_full'] === 1 ? 'one monitored site' : $websiteIntegrity['awaiting_full'].' monitored sites' }}
                             @else
                                 Confirmed open findings across {{ $websiteIntegrity['monitors'] === 1 ? 'one monitored site' : $websiteIntegrity['monitors'].' monitored sites' }}
                             @endif

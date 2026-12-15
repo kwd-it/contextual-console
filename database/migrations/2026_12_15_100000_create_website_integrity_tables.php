@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Website integrity monitoring: per-source monitor configuration, inspection runs, page captures
- * (evidence), durable findings and their observation history. Additive only; existing tables are
+ * (evidence), durable findings, their observation history and per-check baselines. Additive only; existing tables are
  * not changed, so sources without a monitor behave exactly as before.
  */
 return new class extends Migration
@@ -27,6 +27,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('monitored_source_id')->constrained('monitored_sources')->cascadeOnDelete();
             $table->string('trigger')->default('manual');
+            $table->string('scope')->default('full');
             $table->string('mode');
             $table->string('status');
             $table->timestamp('started_at')->nullable();
@@ -45,6 +46,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['monitored_source_id', 'started_at']);
+            $table->index(['monitored_source_id', 'scope']);
             $table->index('status');
         });
 
@@ -144,10 +146,27 @@ return new class extends Migration
             $table->index(['website_finding_id', 'observed_at']);
             $table->index('website_inspection_run_id');
         });
+
+        // The first conclusive evaluation of each check (source, entity and rule), whatever the
+        // inspection's scope. A finding is "present from the start" only when its check had no
+        // earlier conclusive evaluation; everything later counts as new.
+        Schema::create('website_check_baselines', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('monitored_source_id')->constrained('monitored_sources')->cascadeOnDelete();
+            $table->string('identity');
+            $table->string('entity_key');
+            $table->string('first_outcome');
+            $table->foreignId('first_run_id')->nullable()->constrained('website_inspection_runs')->nullOnDelete();
+            $table->timestamp('established_at');
+            $table->timestamps();
+
+            $table->unique(['monitored_source_id', 'identity']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('website_check_baselines');
         Schema::dropIfExists('website_finding_observations');
         Schema::dropIfExists('website_findings');
         Schema::dropIfExists('website_page_captures');

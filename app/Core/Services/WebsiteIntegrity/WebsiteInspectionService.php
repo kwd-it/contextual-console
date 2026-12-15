@@ -81,14 +81,12 @@ final class WebsiteInspectionService
         $recheck = $options['recheck'] ?? true;
         $onlyPages = $options['pages'] ?? null;
 
-        $baselineRun = ! WebsiteInspectionRun::query()
-            ->where('monitored_source_id', $monitor->monitored_source_id)
-            ->whereIn('status', [WebsiteInspectionRun::STATUS_COMPLETED, WebsiteInspectionRun::STATUS_PARTIAL])
-            ->exists();
+        $targeted = is_array($onlyPages) && $onlyPages !== [];
 
         $run = WebsiteInspectionRun::create([
             'monitored_source_id' => $monitor->monitored_source_id,
             'trigger' => $trigger,
+            'scope' => $targeted ? WebsiteInspectionRun::SCOPE_TARGETED : WebsiteInspectionRun::SCOPE_FULL,
             'mode' => $monitor->mode,
             'status' => WebsiteInspectionRun::STATUS_RUNNING,
             'started_at' => $startedAt,
@@ -106,11 +104,16 @@ final class WebsiteInspectionService
 
             $preparation = $suite->prepare($monitor, $startedAt);
             $job = $suite->renderJob($monitor);
-            if (is_array($onlyPages) && $onlyPages !== []) {
+            $configuredPages = count($job->pages);
+            if ($targeted) {
                 $job = $job->onlyPages($onlyPages);
             }
 
             $run->update([
+                // A page list that happens to name every configured page is full coverage.
+                'scope' => $targeted && count($job->pages) < $configuredPages
+                    ? WebsiteInspectionRun::SCOPE_TARGETED
+                    : WebsiteInspectionRun::SCOPE_FULL,
                 'pages_planned' => count($job->pages),
                 'plot_snapshot_id' => $preparation->plotSnapshotId,
                 'feed_status' => $preparation->feedStatus,
@@ -132,7 +135,7 @@ final class WebsiteInspectionService
                     ?? RenderedPage::failed($spec['key'], $spec['url'], 'no_result', $batch->error ?? 'The browser returned no result for this page.');
                 $final[$spec['key']] = [
                     'page' => $page,
-                    'results' => $this->evaluateAndApply($run, $monitor, $suite, $page, 1, $preparation, $exceptions, $baselineRun, $batch->error),
+                    'results' => $this->evaluateAndApply($run, $monitor, $suite, $page, 1, $preparation, $exceptions, $batch->error),
                     'attempts' => 1,
                     'verification_incomplete' => false,
                 ];
@@ -153,7 +156,7 @@ final class WebsiteInspectionService
                         $spec = collect($job->pages)->firstWhere('key', $key);
                         $page = $second->page($key)
                             ?? RenderedPage::failed($key, (string) ($spec['url'] ?? ''), 'no_result', $second->error ?? 'The browser returned no result for this page.');
-                        $results = $this->evaluateAndApply($run, $monitor, $suite, $page, 2, $preparation, $exceptions, $baselineRun, $second->error);
+                        $results = $this->evaluateAndApply($run, $monitor, $suite, $page, 2, $preparation, $exceptions, $second->error);
 
                         if ($page->ok && $second->error === null) {
                             $final[$key] = ['page' => $page, 'results' => $results, 'attempts' => 2, 'verification_incomplete' => false];
@@ -207,7 +210,6 @@ final class WebsiteInspectionService
         int $attempt,
         SuitePreparation $preparation,
         array $exceptions,
-        bool $baselineRun,
         ?string $batchError = null,
     ): array {
         $now = now();
@@ -234,7 +236,7 @@ final class WebsiteInspectionService
         }
 
         foreach ($results as $result) {
-            $this->lifecycle->apply($run, $result, $capture, $exceptions, $baselineRun, $now);
+            $this->lifecycle->apply($run, $result, $capture, $exceptions, $now);
         }
 
         return $results;

@@ -42,6 +42,7 @@
                                 <tr><th>Problem</th><td>{{ $run->error_message }}</td></tr>
                             @endif
                             <tr><th>Started</th><td class="mono cc-time">{{ DisplayTimestamp::format($run->started_at) }} <span class="muted">({{ $run->trigger }}, {{ $run->mode === 'report' ? 'reported' : 'observation only' }})</span></td></tr>
+                            <tr><th>Scope</th><td data-test="website-integrity-run-scope">{{ $run->isTargeted() ? 'Targeted: only the pages listed below. It updates their findings but does not count as monitoring coverage.' : 'Full: every configured page.' }}</td></tr>
                             <tr><th>Duration</th><td class="mono">{{ $duration !== null ? $duration.' s' : '-' }}@if (! empty($summary['render_ms'])) <span class="muted">(browser {{ round($summary['render_ms'] / 1000, 1) }} s)</span>@endif</td></tr>
                             <tr><th>Checks</th><td class="mono">{{ (int) $run->checks_passed }} passed, {{ (int) $run->checks_failed }} failed, {{ (int) $run->checks_inconclusive }} inconclusive</td></tr>
                             <tr>
