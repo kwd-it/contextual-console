@@ -60,6 +60,19 @@ The renderer is a small Node.js script (`resources/website-integrity/inspector.m
 - `playwright-core`, installed with `npm install --omit=dev` in the application directory. It is the only runtime npm dependency, pinned to an exact version in `package.json` and without dependencies of its own; the frontend build dependencies are development dependencies and are skipped. The repository does not track an npm lock file.
 - A Chromium headless shell matching that Playwright version: `npx playwright-core install chromium-headless-shell`, and the operating system libraries it needs (`npx playwright-core install-deps chromium-headless-shell` as root, or the distribution packages it lists). Run the install as the user that runs the scheduler so the browser lands in that user's cache, or set `WEBSITE_INTEGRITY_BROWSERS_PATH` to a shared directory. `WEBSITE_INTEGRITY_BROWSER_PATH` can point at a specific Chromium executable instead.
 - The browser **runs with the Chromium sandbox on** and as the normal, non-root application user. Never add `--no-sandbox` or run it as root. On distributions that restrict unprivileged user namespaces (for example Ubuntu 23.10 and later with AppArmor), the sandbox cannot start until an AppArmor profile allows user namespaces for the headless shell binary, in the same way the distribution's Chrome package does; launching then fails rather than running unsandboxed. `contextual-console:website-integrity:doctor` reports this.
+- Where such a profile is needed, attach it to a browser copy the application user cannot change: install the headless shell, copy its directory as root into a root-owned location (for example `/opt/<app>/ms-playwright/`, not writable by the application user), point `WEBSITE_INTEGRITY_BROWSERS_PATH` at it, and give that exact binary path a profile such as:
+
+  ```
+  abi <abi/4.0>,
+  include <tunables/global>
+  profile console-chrome-headless-shell /opt/<app>/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell flags=(unconfined) {
+    userns,
+  }
+  ```
+
+  Load it with `apparmor_parser -r`. The system-wide restriction stays on; only that binary may create the namespaces its sandbox needs. A profile on a path in the application user's own cache would let that user grant the permission to any program.
+- `WEBSITE_INTEGRITY_NODE_BINARY` takes an absolute path, so Node.js can be installed for the application user only (for example an official release archive, checked against its published SHA-256 sums) and the scheduler's `PATH` does not matter.
+- Resources: one browser batch needs roughly 300 MB of memory while it runs (the browser about 220 MB, Node.js about 120 MB and PHP about 55 MB, measured as proportional set size), and pages are inspected one at a time. A server with less free memory than that relies on swap during the run. On a small, single-CPU server, pages can take longer than the default 10 seconds to stop loading; such pages are recorded as incomplete and no check is concluded, so raise `WEBSITE_INTEGRITY_SETTLE_TIMEOUT` (for example to 25) if the doctor passes but captures show the render was incomplete.
 
 Check the runtime with:
 
