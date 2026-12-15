@@ -10,7 +10,9 @@ The long-term focus is operational visibility across many properties: change his
 
 ## Current status
 
-**v1.3.0** is the current release, building on **v1.2.1**, **v1.2.0**, **v1.1.1**, **v1.1.0**, **v1.0.0** (first **production-ready** release candidate), and **v0.10.x** daily monitoring stabilisation.
+**v1.4.0** is the current release, building on **v1.3.0**, **v1.2.1**, **v1.2.0**, **v1.1.1**, **v1.1.0**, **v1.0.0** (first **production-ready** release candidate), and **v0.10.x** daily monitoring stabilisation.
+
+**v1.4.0** adds **website integrity monitoring**, disabled by default and enabled per site. A sandboxed headless browser reads each configured development page as visitors and crawlers see it, including structured data added by a tag manager, and compares the structured data starting price and postcode with the page and with the plot data. Verified findings with history and review decisions appear on a new Website page; sites switched to report mode get their own section in the daily email, while observation mode keeps findings in Console only. It needs Node.js and a Chromium headless shell on the server; see `docs/WEBSITE-INTEGRITY.md`. Plot monitoring and the daily email are unchanged while it is off.
 
 **v1.3.0** redesigns the **daily monitoring email** as a compact, severity-led digest: a subject and inbox preview that reflect the highest severity, an overall status banner, a side-by-side comparison of all monitored sites ordered by priority, prominent failures and errors with investigation links, and routine information and changes summarised with links into Console. Scheduled sources with no run in the period are reported as errors, and failures a later run recovered from are shown separately from current failures. Monitoring and issue rules are unchanged.
 

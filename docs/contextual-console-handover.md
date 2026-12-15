@@ -18,7 +18,9 @@ This file is the **version-controlled project handover** for Contextual Console.
 
 ## 3. Current project state
 
-**Current release: v1.3.0** (see `CHANGELOG.md`).
+**Current release: v1.4.0** (see `CHANGELOG.md`).
+
+**v1.4.0** adds website integrity monitoring (see the feature table below and `docs/WEBSITE-INTEGRITY.md`), disabled by default with `WEBSITE_INTEGRITY_ENABLED`: per-site opt-in inspection of development pages in a sandboxed headless Chromium, structured data starting price and postcode checks against the page and the plots feed, verified findings, a Website page and a separate digest section for sites in report mode. Deploying it needs Node.js 20+, `npm install --omit=dev` and the Chromium headless shell only when the feature is to be used; ingest, comparison, issue and digest behaviour are unchanged while it is off.
 
 **v1.3.0** redesigns the daily monitoring email as a severity-led digest (see section 4): dynamic subject and preheader, status banner, priority-ordered site comparison, grouped errors and warnings with investigation links, summarised information and changes. Scheduled sources without a run in the period are reported as errors and recovered failures are distinguished from current failures. Ingest, comparison and issue rules are unchanged.
 
@@ -58,7 +60,7 @@ Implemented today:
 | **Database backup command** | `contextual-console:backup-database` (SQLite file DB, S3-compatible disk) |
 | **Production smoke test command** | `contextual-console:smoke-test` (config checks, no external HTTP; verifies each `auth_token_env_key` resolves via `env()` at runtime) |
 | **Operator documentation** | `docs/OPERATIONS.md` (deploy checklist, sources, issue investigation, notifications) |
-| **Website integrity monitoring** (unreleased, disabled by default) | Per-source opt-in inspection of development pages in a sandboxed headless browser: server HTML and rendered DOM, JSON-LD structured data against visible values and the plot-feed starting price, postcodes with address roles; verified findings with history, review decisions, exceptions, recovery and recurrence; Website page and dashboard card; separate digest section per site in report mode. See `docs/WEBSITE-INTEGRITY.md` |
+| **Website integrity monitoring** (v1.4.0, disabled by default) | Per-source opt-in inspection of development pages in a sandboxed headless browser: server HTML and rendered DOM, JSON-LD structured data against visible values and the plot-feed starting price, postcodes with address roles; verified findings with history, review decisions, exceptions, recovery and recurrence; Website page and dashboard card; separate digest section per site in report mode. See `docs/WEBSITE-INTEGRITY.md` |
 
 ## 4. Daily summary email behaviour
 
