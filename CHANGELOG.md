@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **One unreachable source no longer stops the others being monitored.** When a plot endpoint gave no response (for example a timeout), the scheduled run stopped without recording a run for that source or trying the sources after it. The failure is now recorded as a failed run with a `source_run_failed` issue, as HTTP error responses already were, and the remaining sources still run. Any other unexpected error in a source run is recorded in the same way and logged.
+
 ### Changed
 
+- **One retry when a plot endpoint does not respond.** A request that gets no response is tried once more after 3 seconds before the run is recorded as failed. HTTP error responses are not retried.
 - **Website integrity runtime notes.** `docs/WEBSITE-INTEGRITY.md` now explains how to keep the AppArmor user-namespace profile on a root-owned copy of the headless shell (with an example profile), installing Node.js for the application user only through the absolute `WEBSITE_INTEGRITY_NODE_BINARY`, the memory to budget for one browser batch, and raising `WEBSITE_INTEGRITY_SETTLE_TIMEOUT` on small single-CPU servers where pages otherwise stay incomplete. Documentation only; no behaviour changes.
 
 ## [1.4.0] - 2026-12-15

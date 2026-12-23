@@ -10,6 +10,7 @@ use App\Domains\Housebuilder\Services\PlotDatasetRunService;
 use App\Domains\Housebuilder\Services\PlotHttpIngestNormalizer;
 use Illuminate\Support\Carbon;
 use RuntimeException;
+use Throwable;
 
 final class HttpMonitoredSourceRunService
 {
@@ -26,7 +27,7 @@ final class HttpMonitoredSourceRunService
 
     /**
      * Fetch live HTTP plot data for the source, compare it, and return the resulting run.
-     * On fetch/normalize failure, records a failed run and source_run_failed issue (same as scheduled runs).
+     * On any failure, records a failed run and source_run_failed issue (same as scheduled runs).
      */
     public function run(MonitoredSource $source): DatasetComparisonRun
     {
@@ -38,12 +39,17 @@ final class HttpMonitoredSourceRunService
             $run->refresh();
 
             return $run;
-        } catch (RuntimeException $e) {
+        } catch (Throwable $e) {
+            // Expected ingest failures are RuntimeExceptions; keep the stack trace of anything else.
+            if (! $e instanceof RuntimeException) {
+                report($e);
+            }
+
             return $this->recordFailedRun($source, $startedAt, $e);
         }
     }
 
-    private function recordFailedRun(MonitoredSource $source, Carbon $startedAt, RuntimeException $e): DatasetComparisonRun
+    private function recordFailedRun(MonitoredSource $source, Carbon $startedAt, Throwable $e): DatasetComparisonRun
     {
         $previousSnapshot = DatasetSnapshot::query()
             ->where('source_id', $source->id)
