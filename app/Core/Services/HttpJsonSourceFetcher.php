@@ -3,12 +3,20 @@
 namespace App\Core\Services;
 
 use App\Core\Models\MonitoredSource;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 class HttpJsonSourceFetcher
 {
+    /** Attempts per request when the endpoint gives no response at all (timeout, refused connection). */
+    private const CONNECTION_ATTEMPTS = 2;
+
+    private const CONNECTION_RETRY_DELAY_MS = 3000;
+
     public function __construct(
         private HttpFactory $http,
     ) {}
@@ -96,6 +104,11 @@ class HttpJsonSourceFetcher
         try {
             $response = $this->http
                 ->timeout(10)
+                ->retry(
+                    self::CONNECTION_ATTEMPTS,
+                    self::CONNECTION_RETRY_DELAY_MS,
+                    fn (Throwable $e): bool => $e instanceof ConnectionException,
+                )
                 ->withHeaders($headers)
                 ->get($endpointUrl)
                 ->throw();
@@ -106,6 +119,14 @@ class HttpJsonSourceFetcher
                 : "HTTP request failed for {$endpointUrl} with status {$status}.";
 
             throw new RuntimeException($message, previous: $e);
+        } catch (ConnectionException $e) {
+            // ConnectionException is not a RequestException: no response was received.
+            throw new RuntimeException(sprintf(
+                'HTTP request failed for %s: no response after %d attempts (%s).',
+                $endpointUrl,
+                self::CONNECTION_ATTEMPTS,
+                Str::before($e->getMessage(), ' (see '),
+            ), previous: $e);
         }
 
         $body = $response->body();

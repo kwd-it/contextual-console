@@ -7,6 +7,7 @@ use App\Core\Models\MonitoredSource;
 use App\Core\Services\HttpMonitoredSourceRunService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class RunScheduledSourcesCommand extends Command
 {
@@ -33,7 +34,17 @@ class RunScheduledSourcesCommand extends Command
         $anyFailures = false;
 
         foreach ($sources as $source) {
-            $run = $runner->run($source);
+            try {
+                $run = $runner->run($source);
+            } catch (Throwable $e) {
+                // The runner records source failures itself, so this means the failure could not be
+                // recorded. Log it and keep monitoring the remaining sources.
+                report($e);
+                $anyFailures = true;
+                $this->error(sprintf('source=%s status=failed (run not recorded; see the application log)', (string) $source->key));
+
+                continue;
+            }
 
             $issueQuery = DatasetIssue::query()->where('dataset_comparison_run_id', $run->id);
             $issueCount = (int) $issueQuery->count();
