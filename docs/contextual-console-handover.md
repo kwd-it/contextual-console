@@ -18,7 +18,9 @@ This file is the **version-controlled project handover** for Contextual Console.
 
 ## 3. Current project state
 
-**Current release: v1.4.0** (see `CHANGELOG.md`).
+**Current release: v1.4.1** (see `CHANGELOG.md`).
+
+**v1.4.1** makes scheduled ingest isolate each source: an endpoint that gives no response, or any other unexpected error, is recorded as a failed run with a `source_run_failed` issue and the remaining sources still run. A request that gets no response is retried once after 3 seconds. No migration, dependency or configuration change.
 
 **v1.4.0** adds website integrity monitoring (see the feature table below and `docs/WEBSITE-INTEGRITY.md`), disabled by default with `WEBSITE_INTEGRITY_ENABLED`: per-site opt-in inspection of development pages in a sandboxed headless Chromium, structured data starting price and postcode checks against the page and the plots feed, verified findings, a Website page and a separate digest section for sites in report mode. Deploying it needs Node.js 20+, `npm install --omit=dev` and the Chromium headless shell only when the feature is to be used; ingest, comparison, issue and digest behaviour are unchanged while it is off.
 
