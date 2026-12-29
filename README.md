@@ -10,7 +10,9 @@ The long-term focus is operational visibility across many properties: change his
 
 ## Current status
 
-**v1.4.1** is the current release, building on **v1.4.0**, **v1.3.0**, **v1.2.1**, **v1.2.0**, **v1.1.1**, **v1.1.0**, **v1.0.0** (first **production-ready** release candidate), and **v0.10.x** daily monitoring stabilisation.
+**v1.4.2** is the current release, building on **v1.4.1**, **v1.4.0**, **v1.3.0**, **v1.2.1**, **v1.2.0**, **v1.1.1**, **v1.1.0**, **v1.0.0** (first **production-ready** release candidate), and **v0.10.x** daily monitoring stabilisation.
+
+**v1.4.2** is a security maintenance release: the locked Composer dependencies move to patched versions within the same major versions. Monitoring, the daily email and configuration are unchanged.
 
 **v1.4.1** keeps scheduled monitoring going when one source fails: an endpoint that gives no response is retried once, then recorded as a failed run, and the remaining sources still run.
 

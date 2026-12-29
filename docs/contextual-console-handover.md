@@ -18,7 +18,9 @@ This file is the **version-controlled project handover** for Contextual Console.
 
 ## 3. Current project state
 
-**Current release: v1.4.1** (see `CHANGELOG.md`).
+**Current release: v1.4.2** (see `CHANGELOG.md`).
+
+**v1.4.2** refreshes the Composer lock past open dependency security advisories, within the existing constraints and major versions (Laravel 13.49, Symfony 7.4 LTS, Guzzle 7.19). Deploying it needs `composer install`; there is no application code, migration or configuration change.
 
 **v1.4.1** makes scheduled ingest isolate each source: an endpoint that gives no response, or any other unexpected error, is recorded as a failed run with a `source_run_failed` issue and the remaining sources still run. A request that gets no response is retried once after 3 seconds. No migration, dependency or configuration change.
 

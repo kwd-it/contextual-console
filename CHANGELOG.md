@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-29
+
 ### Security
 
 - **Composer lock refreshed past open dependency advisories.** `composer audit` on the previous lock reported 85 advisories across 15 installed packages (12 high severity, including Guzzle proxy-header handling and several Symfony 7.4 HTTP component fixes, all reported between 2026-11-04 and 2026-12-26). The lock now resolves 62 packages to their latest releases within the existing constraints and majors (Laravel 13.49, Symfony 7.4.27 LTS line, Guzzle 7.19.2); `composer.json` is unchanged, no package was added, removed or moved to a new major version, and `composer audit` reports no advisories. `egulias/email-validator` (4.0.7) and `league/commonmark` (2.12.1) were then updated again for three advisories published on 2026-12-28, after that refresh (two high severity, both in the email validator used when sending mail). The suite passes on PHP 8.3 and 8.4 with resolution still pinned to the declared minimum.
